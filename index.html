@@ -1,0 +1,1091 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="大牟田のカフェやお店を地図から探せる観光マップ">
+  <title>Kapai｜大牟田観光マップ</title>
+
+  <!-- Leaflet：無料の地図ライブラリ -->
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    :root {
+      --main: #496b57;
+      --cream: #faf8f2;
+      --text: #292e29;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--cream);
+      font-family: "Noto Sans JP", sans-serif;
+    }
+
+    header {
+      padding: 22px 7%;
+      background: white;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      border-bottom: 1px solid #e8e6df;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      grid-column: 2;
+      justify-self: center;
+    }
+
+    .logo {
+      font-size: 38px;
+      color: var(--main);
+      font-family: Georgia, serif;
+      letter-spacing: 2px;
+      text-decoration: none;
+    }
+
+    .brand-tagline {
+      color: #72776f;
+      font-size: 14px;
+    }
+
+    header a:last-child {
+      color: var(--main);
+      text-decoration: none;
+      font-size: 14px;
+      grid-column: 3;
+      justify-self: end;
+    }
+
+    .announcement {
+      padding: 12px 20px;
+      background: #edf3ec;
+      font-size: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .announcement a {
+      color: var(--main);
+      font-weight: 600;
+      text-underline-offset: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      line-height: 1.7;
+    }
+
+    .announcement img {
+      display: block;
+      width: 120px;
+      height: 90px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+
+    .hero {
+      padding: 55px 20px 35px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      color: var(--main);
+      letter-spacing: 3px;
+      font-size: 12px;
+    }
+
+    h1 {
+      font-size: clamp(27px, 5vw, 42px);
+      font-weight: 500;
+      margin: 15px 0;
+    }
+
+    .hero p {
+      color: #72776f;
+      line-height: 1.9;
+      font-size: 14px;
+    }
+
+    .map-section {
+      max-width: 1120px;
+      padding: 0 20px;
+      margin: 0 auto 65px;
+    }
+
+    .section-heading {
+      font-size: 24px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .section-note {
+      color: #777;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .map-frame {
+      width: min(100%, 680px);
+      aspect-ratio: 1;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      background: #e6e8df;
+      box-shadow: 0 5px 24px #00000012;
+    }
+
+    .station-map {
+      width: 100%;
+      height: 100%;
+    }
+
+    .station-map .leaflet-control-zoom {
+      margin: 16px;
+    }
+
+    .station-map .leaflet-control-zoom a {
+      width: 38px;
+      height: 38px;
+      line-height: 36px;
+      color: var(--main);
+      font-size: 22px;
+    }
+
+    .shop-map-marker {
+      display: block;
+      width: 48px;
+      height: 48px;
+      overflow: hidden;
+      border: 4px solid var(--marker-color);
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 2px 8px #0005;
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .shop-map-marker img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .shop-map-marker:hover {
+      transform: scale(1.12);
+      box-shadow: 0 3px 12px #0006;
+    }
+
+    .shop-popup-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .shop-popup-photo {
+      flex: 0 0 72px;
+      width: 72px;
+      height: 72px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #eae8df;
+    }
+
+    .shop-popup-details {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .shop-popup-details strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .map-section > .station-switch {
+      margin-bottom: 14px;
+    }
+
+    .expand-button {
+      position: absolute;
+      z-index: 500;
+      bottom: 15px;
+      right: 15px;
+      border: none;
+      border-radius: 30px;
+      padding: 13px 20px;
+      background: white;
+      color: var(--main);
+      box-shadow: 0 2px 12px #0002;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .shops-section {
+      background: white;
+      padding: 55px 20px 70px;
+    }
+
+    .shops-inner {
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .shops-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      margin-bottom: 12px;
+    }
+
+    .shops-title {
+      text-align: center;
+      font-size: 27px;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .shops-subtitle {
+      text-align: center;
+      color: #777;
+      font-size: 13px;
+      margin-bottom: 35px;
+    }
+
+    .shop-list {
+      display: grid;
+      gap: 24px;
+    }
+
+    .shop-card {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 26px;
+      padding: 20px;
+      border: 1px solid #ecebe5;
+      border-radius: 13px;
+      background: white;
+      align-items: center;
+    }
+
+    .shop-photo {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 9px;
+      background: #eae8df;
+    }
+
+    .shop-category {
+      font-size: 12px;
+      color: var(--main);
+      margin-bottom: 8px;
+    }
+
+    .shop-name {
+      font-size: 21px;
+      margin: 0 0 12px;
+    }
+
+    .shop-description {
+      font-size: 14px;
+      line-height: 1.9;
+      color: #686c65;
+    }
+
+    .shop-address {
+      font-size: 12px;
+      color: #777;
+      line-height: 1.7;
+    }
+
+    .shop-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .shop-actions button,
+    .shop-actions a {
+      display: inline-block;
+      padding: 10px 15px;
+      border-radius: 25px;
+      border: 1px solid var(--main);
+      background: white;
+      color: var(--main);
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .shop-actions .primary {
+      background: var(--main);
+      color: white;
+    }
+
+    /* 全画面地図 */
+    .map-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: white;
+    }
+
+    .map-modal.open {
+      display: block;
+    }
+
+    .modal-top {
+      height: 104px;
+      padding: 8px 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: 34px 42px;
+      gap: 8px 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-title {
+      align-self: center;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .station-switch {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .modal-top .station-switch {
+      grid-column: 1 / -1;
+    }
+
+    .station-switch button {
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 1px solid var(--main);
+      border-radius: 22px;
+      background: white;
+      color: var(--main);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .station-switch button[aria-pressed="true"] {
+      background: var(--main);
+      color: white;
+    }
+
+    .map-station-name {
+      position: absolute;
+      z-index: 500;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 14px;
+      border-radius: 20px;
+      background: white;
+      color: var(--main);
+      box-shadow: 0 2px 10px #0002;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .close-button {
+      border: none;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      background: #f0f1ec;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    #bigMap {
+      width: 100%;
+      height: calc(100% - 104px);
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 15px;
+      font-size: 12px;
+      color: #888;
+      line-height: 2;
+    }
+
+    @media (max-width: 650px) {
+      header {
+        padding: 18px 20px;
+        grid-template-columns: 1fr;
+      }
+
+      .brand-lockup {
+        gap: 8px;
+        grid-column: 1;
+        justify-self: center;
+      }
+
+      .logo {
+        font-size: 30px;
+      }
+
+      .brand-tagline {
+        max-width: 9em;
+        font-size: 11px;
+      }
+
+      header a:last-child {
+        grid-column: 1;
+        justify-self: center;
+      }
+
+      .hero {
+        padding-top: 38px;
+      }
+
+      .station-switch button {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+      .shop-card {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 14px;
+      }
+
+      .shop-photo {
+        height: 220px;
+      }
+
+      .shop-name {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand-lockup">
+      <a class="logo" href="#">Kapai</a>
+      <span class="brand-tagline">高校生が作った飲食店マップ</span>
+    </div>
+    <a href="#shops">お店一覧 ↓</a>
+  </header>
+
+  <aside class="announcement" aria-label="お知らせ">
+    お知らせ：
+    <a href="https://www.instagram.com/miraigaho?utm_source=ig_web_button_share_sheet&amp;dmpr=ZDNlZDc0MzIxNw=="
+      target="_blank" rel="noopener noreferrer">
+      <img src="assets/miraigaho-logo.png" alt="未来画報">
+      私たちは他にも大牟田の企業をPRする動画をInstagramで配信しています。
+    </a>
+  </aside>
+
+  <section class="hero">
+    <div class="eyebrow">DISCOVER OMUTA</div>
+    <h1>大牟田の魅力を、見つけよう。</h1>
+    <p>
+      いつもの街にある、素敵なお店や新しい発見。<br>
+      地図をタップして、大牟田を散策してみよう。
+    </p>
+  </section>
+
+  <section class="map-section">
+    <h2 class="section-heading">観光マップ</h2>
+    <p class="section-note">
+      駅エリアを切り替えると、周辺のお店と店舗一覧が切り替わります。
+    </p>
+
+    <div class="station-switch" role="group" aria-label="表示する駅を選択">
+      <button type="button" data-station="shinsakaemachi" aria-pressed="false"
+        onclick="selectStation('shinsakaemachi')">新栄町駅エリア</button>
+      <button type="button" data-station="omuta" aria-pressed="true"
+        onclick="selectStation('omuta')">大牟田駅エリア</button>
+    </div>
+
+    <div class="map-frame">
+      <div id="map" class="station-map" aria-label="大牟田駅から東西南北750mのお店マップ"></div>
+      <span class="map-station-name" id="mapStationName">大牟田駅周辺・各方向750m</span>
+      <button class="expand-button" onclick="openMap()">
+        ⛶ 地図を拡大
+      </button>
+    </div>
+  </section>
+
+  <section class="shops-section" id="shops">
+    <div class="shops-inner">
+      <div class="shops-heading-row">
+        <h2 class="shops-title" id="shopsTitle">大牟田駅エリアのお店</h2>
+        <div class="station-switch" role="group" aria-label="表示する駅を選択">
+          <button type="button" data-station="shinsakaemachi" aria-pressed="false"
+            onclick="selectStation('shinsakaemachi')">新栄町駅エリア</button>
+          <button type="button" data-station="omuta" aria-pressed="true"
+            onclick="selectStation('omuta')">大牟田駅エリア</button>
+        </div>
+      </div>
+      <p class="shops-subtitle" id="shopsSubtitle">
+        大牟田駅周辺のお店を紹介します。
+      </p>
+      <div class="shop-list" id="shopList"></div>
+    </div>
+  </section>
+
+  <!-- 全画面地図の画面 -->
+  <div class="map-modal" id="mapModal">
+    <div class="modal-top">
+      <span class="modal-title" id="modalTitle">Kapai｜大牟田観光マップ</span>
+      <button class="close-button" onclick="closeMap()"
+        aria-label="地図を閉じる">×</button>
+      <div class="station-switch" role="group" aria-label="表示する駅を選択">
+        <button type="button" data-station="shinsakaemachi" aria-pressed="false"
+          onclick="selectStation('shinsakaemachi')">新栄町駅エリア</button>
+        <button type="button" data-station="omuta" aria-pressed="true"
+          onclick="selectStation('omuta')">大牟田駅エリア</button>
+      </div>
+    </div>
+    <div id="bigMap"></div>
+  </div>
+
+  <footer>
+    <div>Kapai — Discover Omuta</div>
+    <div>このサイトは、ありあけ新世高校の総合的な探究の授業で作成したものです。</div>
+    <div>地図データ © OpenStreetMap contributors</div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    /*
+      お店を追加するときは、この shops 配列に追加します。
+      lat と lng はお店の正確な緯度・経度に変更してください。
+    */
+    const shops = [
+      {
+        name: "hara harmony coffee",
+        stationId: "omuta",
+        reading: "ハラハーモニーコーヒー",
+        category: "CAFE",
+        description:
+          "路面電車の車両を活用した、個性的な雰囲気のカフェ。",
+        address: "〒836-0045 福岡県大牟田市久保田町2丁目300番 駅前広場 路面電車204号",
+        lat: 33.029727,
+        lng: 130.442733,
+        image: "assets/hara-harmony-coffee.png"
+      },
+      {
+        name: "taramu books&cafe",
+        stationId: "omuta",
+        reading: "タラム ブックスアンドカフェ",
+        category: "BOOKS & CAFE",
+        description:
+          "本とカフェの時間を楽しめる、大牟田の立ち寄りスポット。",
+        address: "〒836-0045 福岡県大牟田市久保田町1丁目3-15",
+        lat: 33.031305,
+        lng: 130.4436,
+        image: "assets/taramu-books-cafe.png"
+      },
+      {
+        name: "お茶の芳香園 JR大牟田駅店",
+        stationId: "omuta",
+        reading: "",
+        category: "JAPANESE TEA",
+        description:
+          "お茶をテーマにしたお店。商品や営業情報は訪問前に確認してください。",
+        address: "〒836-0843 福岡県大牟田市不知火町1丁目無番地 JR大牟田駅内（待合室横）",
+        lat: 33.029642,
+        lng: 130.443938,
+        image: "assets/houkouen-omuta-station.png"
+      },
+      {
+        name: "ひよこ食堂",
+        stationId: "omuta",
+        reading: "",
+        category: "RESTAURANT",
+        description:
+          "有明海直送の鮮魚やチキン料理、日替わり定食などが楽しめる食堂。",
+        address: "〒836-0843 福岡県大牟田市不知火町1-4-10",
+        lat: 33.029300689697266,
+        lng: 130.44525146484375,
+        image: "assets/hiyoko-shokudo.jpg"
+      },
+      {
+        name: "@KIMMY’S COFFEE",
+        stationId: "omuta",
+        reading: "",
+        category: "CAFE",
+        description:
+          "曙町にあるカフェ。コーヒーと落ち着いた時間を楽しめます。",
+        address: "〒836-0852 福岡県大牟田市曙町１−１２ 曙ビル 2 101",
+        lat: 33.0303977,
+        lng: 130.4470414,
+        image: "assets/shop-placeholder.svg"
+      },
+      {
+        name: "アンティークカフェ アン",
+        stationId: "omuta",
+        reading: "",
+        category: "CAFE",
+        description: "アンティークな雰囲気のカフェ。",
+        address: "福岡県大牟田市大正町4丁目2-3",
+        lat: 33.030624,
+        lng: 130.441597,
+        image: "assets/antique-cafe-an.png"
+      },
+      {
+        name: "さんねいざか",
+        stationId: "omuta",
+        reading: "",
+        category: "CAFE",
+        description: "大牟田の街なかにある喫茶店。",
+        address: "福岡県大牟田市大正町1丁目2-15",
+        lat: 33.036216,
+        lng: 130.445396,
+        image: "assets/sanneizaka.png"
+      },
+      {
+        name: "CAFFE SALON ROJITA",
+        stationId: "shinsakaemachi",
+        reading: "",
+        category: "CAFE",
+        description: "新栄町駅から徒歩約3分。",
+        address: "福岡県大牟田市新栄町13-9",
+        lat: 33.038709,
+        lng: 130.448385,
+        image: "assets/caffe-salon-rojita.png"
+      },
+      {
+        name: "斎藤珈琲店",
+        stationId: "shinsakaemachi",
+        reading: "",
+        category: "CAFE",
+        description: "新栄町駅周辺の珈琲店。",
+        address: "福岡県大牟田市新栄町13-12",
+        lat: 33.038867,
+        lng: 130.448402,
+        image: "assets/saito-coffee.jpg"
+      },
+      {
+        name: "新みち",
+        stationId: "shinsakaemachi",
+        reading: "",
+        category: "CAFE",
+        description: "スパゲティとコーヒーのお店。",
+        address: "福岡県大牟田市新栄町19-3",
+        lat: 33.039082,
+        lng: 130.447808,
+        image: "assets/shinmichi.png"
+      },
+      {
+        name: "NENECafe",
+        stationId: "shinsakaemachi",
+        reading: "",
+        category: "CAFE",
+        description: "大牟田市旭町にあるカフェ。",
+        address: "福岡県大牟田市旭町3丁目3-7",
+        lat: 33.038426,
+        lng: 130.451076,
+        image: "assets/nenecafe.png"
+      },
+    ];
+
+    const stations = {
+      omuta: {
+        name: "大牟田駅",
+        halfWidthMeters: 750,
+        center: [33.0299039, 130.4433193]
+      },
+      shinsakaemachi: {
+        name: "新栄町駅",
+        halfWidthMeters: 550,
+        center: [33.0385355, 130.4499026]
+      }
+    };
+
+    function getStationBounds(stationId) {
+      const station = stations[stationId];
+      const [latitude, longitude] = station.center;
+      const earthRadiusMeters = 6378137;
+      const latitudeOffset =
+        station.halfWidthMeters / earthRadiusMeters * 180 / Math.PI;
+      const longitudeOffset =
+        station.halfWidthMeters /
+        (earthRadiusMeters * Math.cos(latitude * Math.PI / 180)) *
+        180 / Math.PI;
+
+      return L.latLngBounds(
+        [latitude - latitudeOffset, longitude - longitudeOffset],
+        [latitude + latitudeOffset, longitude + longitudeOffset]
+      );
+    }
+
+    function getShopsNearStation(stationId) {
+      const bounds = getStationBounds(stationId);
+
+      return shops
+        .map((shop, index) => ({
+          shop,
+          index,
+          location: L.latLng(shop.lat, shop.lng)
+        }))
+        .filter(item =>
+          item.shop.stationId === stationId &&
+          bounds.contains(item.location)
+        );
+    }
+
+    function drawStationMap(map, layers, stationId) {
+      const station = stations[stationId];
+      layers.clearLayers();
+      const bounds = getStationBounds(stationId);
+      map.setMaxBounds(bounds);
+      const squareCoordinates = [
+        bounds.getSouthWest(),
+        [bounds.getSouth(), bounds.getEast()],
+        bounds.getNorthEast(),
+        [bounds.getNorth(), bounds.getWest()]
+      ];
+
+      L.polygon(
+        [
+          [[-85, -180], [-85, 180], [85, 180], [85, -180]],
+          squareCoordinates
+        ],
+        {
+          color: "#496b57",
+          weight: 2,
+          fillColor: "#faf8f2",
+          fillOpacity: 1,
+          fillRule: "evenodd",
+          interactive: false
+        }
+      ).addTo(layers);
+
+      L.circleMarker(station.center, {
+        radius: 7,
+        color: "white",
+        weight: 2,
+        fillColor: "#496b57",
+        fillOpacity: 1
+      })
+        .bindTooltip(station.name, { permanent: true, direction: "top" })
+        .addTo(layers);
+
+      getShopsNearStation(stationId).forEach(({ shop, index }) => {
+        L.marker([shop.lat, shop.lng], {
+          icon: createShopIcon(shop),
+          title: shop.name,
+          alt: `${shop.name}の場所`,
+          risesOnHover: true
+        })
+          .addTo(layers)
+          .bindPopup(`
+            <div class="shop-popup-layout">
+              <img
+                class="shop-popup-photo"
+                src="${escapeHTML(shop.image)}"
+                alt="${escapeHTML(shop.name)}の写真"
+                onerror="this.onerror=null;this.src='assets/shop-placeholder.svg';"
+              >
+              <div class="shop-popup-details">
+                <strong>${escapeHTML(shop.name)}</strong>
+                <div>${escapeHTML(shop.address)}</div>
+                <a
+                  href="https://www.google.com/maps/dir/?api=1&destination=${shop.lat},${shop.lng}"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  Googleマップで道案内
+                </a>
+              </div>
+            </div>
+          `, {
+            autoPan: false,
+            maxWidth: Math.max(80, Math.min(300, map.getSize().x - 72)),
+            maxHeight: Math.max(80, map.getSize().y - 24),
+            offset: [0, 7]
+          });
+      });
+
+      map.fitBounds(bounds, { padding: [0, 0] });
+    }
+
+    function createMap(elementId, stationId) {
+      const map = L.map(elementId, {
+        dragging: true,
+        touchZoom: true,
+        scrollWheelZoom: true,
+        doubleClickZoom: true,
+        boxZoom: false,
+        keyboard: true,
+        zoomControl: true,
+        zoomSnap: 0.5,
+        maxBounds: getStationBounds(stationId),
+        maxBoundsViscosity: 1
+      }).setView(stations[stationId].center, 16);
+
+      let activePopup = null;
+      const keepPopupContentInsideMap = () => {
+        if (!activePopup || !activePopup.isOpen()) return;
+
+        const popupElement = activePopup.getElement();
+        const content = popupElement &&
+          popupElement.querySelector(".leaflet-popup-content-wrapper");
+        if (!content) return;
+
+        content.style.transform = "";
+        const contentBounds = content.getBoundingClientRect();
+        const mapBounds = map.getContainer().getBoundingClientRect();
+        const padding = 12;
+        const offsetX = contentBounds.left < mapBounds.left + padding
+          ? mapBounds.left + padding - contentBounds.left
+          : contentBounds.right > mapBounds.right - padding
+            ? mapBounds.right - padding - contentBounds.right
+            : 0;
+        const offsetY = contentBounds.top < mapBounds.top + padding
+          ? mapBounds.top + padding - contentBounds.top
+          : contentBounds.bottom > mapBounds.bottom - padding
+            ? mapBounds.bottom - padding - contentBounds.bottom
+            : 0;
+
+        if (offsetX || offsetY) {
+          content.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+        }
+      };
+      const schedulePopupContentPosition = () => {
+        requestAnimationFrame(keepPopupContentInsideMap);
+        setTimeout(keepPopupContentInsideMap, 120);
+      };
+
+      map.on("popupopen", event => {
+        activePopup = event.popup;
+        schedulePopupContentPosition();
+      });
+      map.on("popupclose", event => {
+        if (activePopup === event.popup) activePopup = null;
+      });
+      map.on("moveend resize", schedulePopupContentPosition);
+
+      L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        {
+          maxNativeZoom: 16,
+          maxZoom: 19,
+          attribution:
+            '&copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, and the GIS user community'
+        }
+      ).addTo(map);
+
+      const layers = L.layerGroup().addTo(map);
+      drawStationMap(map, layers, stationId);
+      map.setMinZoom(14);
+      map.setMaxZoom(19);
+
+      return { map, layers };
+    }
+
+    function createShopIcon(shop) {
+      const markerStyles = {
+        CAFE: "#e99524",
+        "BOOKS & CAFE": "#de8c23",
+        "JAPANESE TEA": "#68a84f",
+        RESTAURANT: "#e99524"
+      };
+      const markerColor = markerStyles[shop.category] || "#496b57";
+      const iconMarkup = `
+        <span class="shop-map-marker" style="--marker-color:${markerColor}"
+          role="img" aria-label="${escapeHTML(shop.name)}">
+          <img
+            src="${escapeHTML(shop.image)}"
+            alt=""
+            onerror="this.onerror=null;this.src='assets/shop-placeholder.svg';"
+          >
+        </span>
+      `;
+
+      return L.divIcon({
+        className: "",
+        html: iconMarkup,
+        iconSize: [48, 48],
+        iconAnchor: [24, 24],
+        popupAnchor: [0, -24]
+      });
+    }
+
+    let bigMap = null;
+    let bigMapLayers = null;
+    let currentStationId = "omuta";
+    const mainMapState = createMap("map", currentStationId);
+
+    function selectStation(stationId) {
+      if (!stations[stationId]) return;
+
+      currentStationId = stationId;
+      document.getElementById("modalTitle").textContent =
+        `Kapai｜${stations[stationId].name}周辺マップ（各方向${stations[stationId].halfWidthMeters}m）`;
+      document.getElementById("mapStationName").textContent =
+        `${stations[stationId].name}周辺・各方向${stations[stationId].halfWidthMeters}m`;
+      document.getElementById("map").setAttribute(
+        "aria-label",
+        `${stations[stationId].name}から東西南北${stations[stationId].halfWidthMeters}mのお店マップ`
+      );
+      document.getElementById("shopsTitle").textContent =
+        `${stations[stationId].name}エリアのお店`;
+      document.getElementById("shopsSubtitle").textContent =
+        `${stations[stationId].name}周辺のお店を紹介します。`;
+
+      document.querySelectorAll(".station-switch button").forEach(button => {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.station === stationId)
+        );
+      });
+
+      renderShops(stationId);
+      drawStationMap(mainMapState.map, mainMapState.layers, stationId);
+      setTimeout(() => mainMapState.map.invalidateSize(), 100);
+
+      if (bigMap && bigMapLayers) {
+        drawStationMap(bigMap, bigMapLayers, stationId);
+        setTimeout(() => bigMap.invalidateSize(), 100);
+      }
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function renderShops(stationId) {
+      const list = document.getElementById("shopList");
+
+      list.innerHTML = shops
+        .map((shop, index) => ({ shop, index }))
+        .filter(({ shop }) => shop.stationId === stationId)
+        .map(({ shop, index }) => `
+        <article class="shop-card">
+          <img
+            class="shop-photo"
+            src="${escapeHTML(shop.image)}"
+            alt="${escapeHTML(shop.name)}のイメージ"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='assets/shop-placeholder.svg';"
+          >
+
+          <div>
+            <div class="shop-category">
+              ${escapeHTML(shop.category)}
+            </div>
+
+            <h3 class="shop-name">
+              ${escapeHTML(shop.name)}
+              ${shop.reading
+                ? `<small>（${escapeHTML(shop.reading)}）</small>`
+                : ""}
+            </h3>
+
+            <p class="shop-description">
+              ${escapeHTML(shop.description)}
+            </p>
+
+            <p class="shop-address">
+              ${escapeHTML(shop.address)}
+            </p>
+
+            <div class="shop-actions">
+              <button class="primary"
+                onclick="showShop(${index})">
+                地図で場所を見る
+              </button>
+
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.name + " 大牟田")}"
+                target="_blank"
+                rel="noopener noreferrer">
+                Googleマップ
+              </a>
+            </div>
+          </div>
+        </article>
+        `)
+        .join("");
+    }
+
+    function openMap(stationId = currentStationId) {
+      document.getElementById("mapModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+      selectStation(stationId);
+
+      if (!bigMap) {
+        const fullScreenMap = createMap("bigMap", currentStationId);
+        bigMap = fullScreenMap.map;
+        bigMapLayers = fullScreenMap.layers;
+      }
+
+      // 全画面になった後に地図の大きさを再計算
+      setTimeout(() => bigMap.invalidateSize(), 100);
+    }
+
+    function closeMap() {
+      document.getElementById("mapModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function showShop(index) {
+      const shop = shops[index];
+      if (!shop) return;
+
+      openMap(shop.stationId);
+
+      setTimeout(() => {
+        bigMapLayers.eachLayer(layer => {
+          if (
+            layer instanceof L.Marker &&
+            layer.getLatLng().lat === shop.lat &&
+            layer.getLatLng().lng === shop.lng
+          ) {
+            layer.openPopup();
+          }
+        });
+      }, 150);
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMap();
+    });
+
+    renderShops(currentStationId);
+  </script>
+</body>
+</html>

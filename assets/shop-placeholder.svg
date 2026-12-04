@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">お店の画像</title>
+  <desc id="desc">画像準備中を示すプレースホルダー</desc>
+  <rect width="800" height="500" fill="#e9eddf"/>
+  <rect x="95" y="105" width="610" height="290" rx="18" fill="#fafaf6" stroke="#496b57" stroke-width="8"/>
+  <path d="M155 325V205l245-125 245 125v120" fill="none" stroke="#496b57" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M205 225h390v100H205z" fill="#496b57" opacity=".12"/>
+  <rect x="225" y="235" width="350" height="90" rx="8" fill="#fff" stroke="#496b57" stroke-width="6"/>
+  <text x="400" y="285" text-anchor="middle" font-family="sans-serif" font-size="38" fill="#496b57">IMAGE</text>
+  <text x="400" y="368" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#496b57">画像準備中</text>
+</svg>
