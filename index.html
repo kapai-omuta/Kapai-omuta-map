@@ -441,11 +441,14 @@
 
     @media (max-width: 650px) {
       header {
-        padding: 18px 20px;
+        padding: 12px 20px 10px;
         grid-template-columns: 1fr;
+        gap: 6px;
       }
 
       .brand-lockup {
+        flex-direction: column;
+        align-items: center;
         gap: 8px;
         grid-column: 1;
         justify-self: center;
@@ -453,16 +456,48 @@
 
       .logo {
         font-size: 30px;
+        line-height: 1;
       }
 
       .brand-tagline {
-        max-width: 9em;
+        max-width: none;
         font-size: 11px;
+        line-height: 1.4;
       }
 
       header a:last-child {
         grid-column: 1;
         justify-self: center;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .announcement {
+        display: grid;
+        grid-template-columns: 1fr;
+        padding: 10px 16px;
+        gap: 6px;
+      }
+
+      .announcement-label {
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .announcement a {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .announcement img {
+        width: 72px;
+        height: 72px;
       }
 
       .hero {
@@ -501,7 +536,7 @@
   </header>
 
   <aside class="announcement" aria-label="お知らせ">
-    お知らせ：
+    <span class="announcement-label">お知らせ：</span>
     <a href="https://www.instagram.com/miraigaho?utm_source=ig_web_button_share_sheet&amp;dmpr=ZDNlZDc0MzIxNw=="
       target="_blank" rel="noopener noreferrer">
       <img src="assets/miraigaho-logo.png" alt="未来画報">
