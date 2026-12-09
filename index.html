@@ -173,6 +173,12 @@
       box-shadow: 0 5px 24px #00000012;
     }
 
+    .map-heading {
+      width: min(100%, 680px);
+      margin: 0 auto 12px;
+      text-align: center;
+    }
+
     .station-map {
       width: 100%;
       height: 100%;
@@ -420,11 +426,6 @@
     }
 
     .map-station-name {
-      position: absolute;
-      z-index: 500;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
       padding: 8px 14px;
       border-radius: 20px;
       background: white;
@@ -434,6 +435,7 @@
       font-weight: 600;
       white-space: nowrap;
       pointer-events: none;
+      display: inline-block;
     }
 
     .close-button {
@@ -586,9 +588,11 @@
         onclick="selectStation('omuta')">大牟田駅エリア</button>
     </div>
 
+    <div class="map-heading">
+      <span class="map-station-name" id="mapStationName">大牟田駅周辺・各方向750m</span>
+    </div>
     <div class="map-frame">
       <div id="map" class="station-map" aria-label="大牟田駅から東西南北750mのお店マップ"></div>
-      <span class="map-station-name" id="mapStationName">大牟田駅周辺・各方向750m</span>
       <button class="expand-button" onclick="openMap()">
         ⛶ 地図を拡大
       </button>
@@ -779,7 +783,7 @@
       },
       shinsakaemachi: {
         name: "新栄町駅",
-        halfWidthMeters: 550,
+        halfWidthMeters: 750,
         center: [33.0385355, 130.4499026]
       }
     };
@@ -889,6 +893,8 @@
       });
 
       map.fitBounds(bounds, { padding: [0, 0] });
+      map.stationInitialZoom = map.getZoom();
+      map.dragging.disable();
     }
 
     function createMap(elementId, stationId) {
@@ -961,6 +967,13 @@
       drawStationMap(map, layers, stationId);
       map.setMinZoom(14);
       map.setMaxZoom(19);
+      map.on("zoomend", () => {
+        if (map.getZoom() >= map.stationInitialZoom + 1) {
+          map.dragging.enable();
+        } else {
+          map.dragging.disable();
+        }
+      });
 
       return { map, layers };
     }
