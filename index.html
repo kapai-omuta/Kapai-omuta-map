@@ -820,6 +820,14 @@
         );
     }
 
+    function fitStationMap(map, bounds) {
+      map.invalidateSize(false);
+      map.fitBounds(bounds, { padding: [12, 12], animate: false });
+      map.stationInitialZoom = map.getZoom();
+      map.setMinZoom(map.stationInitialZoom);
+      map.dragging.disable();
+    }
+
     function drawStationMap(map, layers, stationId) {
       const station = stations[stationId];
       layers.clearLayers();
@@ -892,9 +900,7 @@
           });
       });
 
-      map.fitBounds(bounds, { padding: [0, 0] });
-      map.stationInitialZoom = map.getZoom();
-      map.dragging.disable();
+      fitStationMap(map, bounds);
     }
 
     function createMap(elementId, stationId) {
@@ -965,10 +971,9 @@
 
       const layers = L.layerGroup().addTo(map);
       drawStationMap(map, layers, stationId);
-      map.setMinZoom(14);
       map.setMaxZoom(19);
       map.on("zoomend", () => {
-        if (map.getZoom() >= map.stationInitialZoom + 1) {
+        if (map.getZoom() >= map.stationInitialZoom + 0.5) {
           map.dragging.enable();
         } else {
           map.dragging.disable();
@@ -1037,11 +1042,17 @@
 
       renderShops(stationId);
       drawStationMap(mainMapState.map, mainMapState.layers, stationId);
-      setTimeout(() => mainMapState.map.invalidateSize(), 100);
+      setTimeout(() => {
+        mainMapState.map.invalidateSize();
+        fitStationMap(mainMapState.map, getStationBounds(stationId));
+      }, 100);
 
       if (bigMap && bigMapLayers) {
         drawStationMap(bigMap, bigMapLayers, stationId);
-        setTimeout(() => bigMap.invalidateSize(), 100);
+        setTimeout(() => {
+          bigMap.invalidateSize();
+          fitStationMap(bigMap, getStationBounds(stationId));
+        }, 100);
       }
     }
 
@@ -1122,7 +1133,10 @@
       }
 
       // 全画面になった後に地図の大きさを再計算
-      setTimeout(() => bigMap.invalidateSize(), 100);
+      setTimeout(() => {
+        bigMap.invalidateSize();
+        fitStationMap(bigMap, getStationBounds(currentStationId));
+      }, 100);
     }
 
     function closeMap() {
