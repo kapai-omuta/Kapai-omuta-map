@@ -33,9 +33,9 @@
 
   <style>
     :root {
-      --main: #496b57;
-      --cream: #faf8f2;
-      --text: #292e29;
+      --main: #35678f;
+      --cream: #f5f8fb;
+      --text: #263640;
     }
 
     * {
@@ -59,7 +59,7 @@
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      border-bottom: 1px solid #e8e6df;
+      border-bottom: 1px solid #dde7ef;
     }
 
     .brand-lockup {
@@ -79,7 +79,7 @@
     }
 
     .brand-tagline {
-      color: #72776f;
+      color: #657985;
       font-size: 14px;
     }
 
@@ -93,7 +93,7 @@
 
     .announcement {
       padding: 12px 20px;
-      background: #edf3ec;
+      background: #eaf3f9;
       font-size: 14px;
       display: flex;
       justify-content: center;
@@ -139,7 +139,7 @@
     }
 
     .hero p {
-      color: #72776f;
+      color: #657985;
       line-height: 1.9;
       font-size: 14px;
     }
@@ -169,7 +169,7 @@
       border-radius: 14px;
       overflow: hidden;
       position: relative;
-      background: #e6e8df;
+      background: #dfeaf2;
       box-shadow: 0 5px 24px #00000012;
     }
 
@@ -227,7 +227,7 @@
       height: 72px;
       border-radius: 6px;
       object-fit: cover;
-      background: #eae8df;
+      background: #e5eef5;
     }
 
     .shop-popup-details {
@@ -302,7 +302,7 @@
       grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
       gap: 26px;
       padding: 20px;
-      border: 1px solid #ecebe5;
+      border: 1px solid #dde8f0;
       border-radius: 13px;
       background: white;
       align-items: center;
@@ -313,7 +313,7 @@
       height: 230px;
       object-fit: cover;
       border-radius: 9px;
-      background: #eae8df;
+      background: #e5eef5;
     }
 
     .shop-category {
@@ -330,7 +330,7 @@
     .shop-description {
       font-size: 14px;
       line-height: 1.9;
-      color: #686c65;
+      color: #5d7180;
     }
 
     .shop-address {
@@ -384,7 +384,7 @@
       grid-template-columns: 1fr auto;
       grid-template-rows: 34px 42px;
       gap: 8px 12px;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid #dde7ef;
     }
 
     .modal-title {
@@ -441,7 +441,7 @@
       border-radius: 50%;
       width: 42px;
       height: 42px;
-      background: #f0f1ec;
+      background: #edf3f7;
       font-size: 25px;
       cursor: pointer;
     }
@@ -834,9 +834,9 @@
           squareCoordinates
         ],
         {
-          color: "#496b57",
+          color: "#35678f",
           weight: 2,
-          fillColor: "#faf8f2",
+          fillColor: "#f5f8fb",
           fillOpacity: 1,
           fillRule: "evenodd",
           interactive: false
@@ -847,7 +847,7 @@
         radius: 7,
         color: "white",
         weight: 2,
-        fillColor: "#496b57",
+        fillColor: "#35678f",
         fillOpacity: 1
       })
         .bindTooltip(station.name, { permanent: true, direction: "top" })
@@ -967,12 +967,12 @@
 
     function createShopIcon(shop) {
       const markerStyles = {
-        CAFE: "#e99524",
-        "BOOKS & CAFE": "#de8c23",
-        "JAPANESE TEA": "#68a84f",
-        RESTAURANT: "#e99524"
+        CAFE: "#4c86a8",
+        "BOOKS & CAFE": "#6a9db9",
+        "JAPANESE TEA": "#4f93a1",
+        RESTAURANT: "#668baa"
       };
-      const markerColor = markerStyles[shop.category] || "#496b57";
+      const markerColor = markerStyles[shop.category] || "#35678f";
       const iconMarkup = `
         <span class="shop-map-marker" style="--marker-color:${markerColor}"
           role="img" aria-label="${escapeHTML(shop.name)}">
